@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly Planner - Rencana Mingguan</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg-color: #f3f4f6;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 20px;
+    }
+
+    header {
+      max-width: 1400px;
+      margin: 0 auto 24px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      background: var(--card-bg);
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input, select, button {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    button.btn-clear {
+      background-color: var(--danger);
+    }
+
+    button.btn-clear:hover {
+      background-color: #dc2626;
+    }
+
+    .board {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .day-column {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      min-height: 350px;
+    }
+
+    .day-header {
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--bg-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-count {
+      background: var(--bg-color);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .task-list {
+      list-style: none;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      background: #f9fafb;
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s;
+    }
+
+    .task-item.completed {
+      opacity: 0.6;
+      border-left-color: var(--success);
+    }
+
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      flex-grow: 1;
+    }
+
+    .task-time {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .task-text {
+      font-size: 0.92rem;
+      word-break: break-word;
+    }
+
+    .delete-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+
+    .delete-btn:hover {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    @media (max-width: 600px) {
+      .controls {
+        width: 100%;
+      }
+      .controls input, .controls select, .controls button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📅 Rencana Mingguan Saya</h1>
+    <div class="controls">
+      <select id="daySelect">
+        <option value="Senin">Senin</option>
+        <option value="Selasa">Selasa</option>
+        <option value="Rabu">Rabu</option>
+        <option value="Kamis">Kamis</option>
+        <option value="Jumat">Jumat</option>
+        <option value="Sabtu">Sabtu</option>
+        <option value="Minggu">Minggu</option>
+      </select>
+      <input type="time" id="timeInput" title="Waktu kegiatan (opsional)">
+      <input type="text" id="taskInput" placeholder="Tulis rencana kegiatan..." required>
+      <button onclick="addTask()">+ Tambah</button>
+      <button class="btn-clear" onclick="clearAllTasks()">Reset Minggu</button>
+    </div>
+  </header>
+
+  <main class="board" id="board">
+    <!-- Kolom hari akan digenerate otomatis oleh JavaScript -->
+  </main>
+
+  <script>
+    const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    let tasks = JSON.parse(localStorage.getItem('weeklyPlannerTasks')) || [];
+
+    const boardEl = document.getElementById('board');
+    const taskInput = document.getElementById('taskInput');
+    const daySelect = document.getElementById('daySelect');
+    const timeInput = document.getElementById('timeInput');
+
+    // Render seluruh papan jadwal
+    function renderBoard() {
+      boardEl.innerHTML = '';
+
+      days.forEach(day => {
+        const dayTasks = tasks
+          .filter(t => t.day === day)
+          .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+        const col = document.createElement('div');
+        col.className = 'day-column';
+
+        col.innerHTML = `
+          <div class="day-header">
+            <span>${day}</span>
+            <span class="task-count">${dayTasks.length}</span>
+          </div>
+          <ul class="task-list">
+            ${dayTasks.map(task => `
+              <li class="task-item ${task.completed ? 'completed' : ''}">
+                <div class="task-info" onclick="toggleTask(${task.id})">
+                  ${task.time ? `<span class="task-time">⏰ ${task.time}</span>` : ''}
+                  <span class="task-text">${escapeHTML(task.text)}</span>
+                </div>
+                <button class="delete-btn" onclick="deleteTask(${task.id})" title="Hapus">✕</button>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+
+        boardEl.appendChild(col);
+      });
+    }
+
+    // Tambah tugas baru
+    function addTask() {
+      const text = taskInput.value.trim();
+      const day = daySelect.value;
+      const time = timeInput.value;
+
+      if (!text) {
+        alert('Silakan isi rencana kegiatan terlebih dahulu!');
+        return;
+      }
+
+      const newTask = {
+        id: Date.now(),
+        day: day,
+        time: time,
+        text: text,
+        completed: false
+      };
+
+      tasks.push(newTask);
+      saveAndRender();
+      taskInput.value = '';
+      timeInput.value = '';
+    }
+
+    // Tandai selesai / belum selesai
+    function toggleTask(id) {
+      tasks = tasks.map(task => 
+        task.id === id ? { ...task, completed: !task.completed } : task
+      );
+      saveAndRender();
+    }
+
+    // Hapus satu tugas
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+      saveAndRender();
+    }
+
+    // Hapus semua tugas
+    function clearAllTasks() {
+      if (confirm('Yakin ingin menghapus seluruh rencana minggu ini?')) {
+        tasks = [];
+        saveAndRender();
+      }
+    }
+
+    // Simpan ke LocalStorage browser
+    function saveAndRender() {
+      localStorage.setItem('weeklyPlannerTasks', JSON.stringify(tasks));
+      renderBoard();
+    }
+
+    // Mencegah XSS sederhana
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          "'": '&#39;',
+          '"': '&quot;'
+        }[tag])
+      );
+    }
+
+    // Tambah tugas dengan menekan tombol Enter
+    taskInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') addTask();
+    });
+
+    // Jalankan pertama kali
+    renderBoard();
+  </script>
+</body>
+</html>

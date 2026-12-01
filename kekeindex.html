@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Laporan Keuangan Harian</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f0f4f8;
+            color: #1e293b;
+            padding: 30px 15px;
+        }
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 25px 30px;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 15px;
+        }
+        header h1 {
+            color: #0f172a;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Kartu Ringkasan */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .card {
+            padding: 18px;
+            border-radius: 10px;
+            color: #fff;
+        }
+        .card.income {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        .card.expense {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        .card.balance {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+        .card span {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+        }
+        .card h2 {
+            font-size: 20px;
+            margin-top: 6px;
+        }
+
+        /* Form Input */
+        .form-box {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 25px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #3b82f6;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+            flex: 1;
+        }
+        .btn-danger {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+
+        /* Tabel Laporan */
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .table-header h3 {
+            font-size: 16px;
+            color: #0f172a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+        th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-masuk {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .badge-keluar {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .btn-hapus-item {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            .summary-grid, .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Laporan Pemasukan & Pengeluaran Harian</h1>
+        <p>Aplikasi Pencatatan Keuangan Berbasis Web (HTML, CSS & JavaScript)</p>
+    </header>
+
+    <!-- Ringkasan Saldo -->
+    <div class="summary-grid">
+        <div class="card income">
+            <span>Total Pemasukan</span>
+            <h2 id="total-masuk">Rp 0</h2>
+        </div>
+        <div class="card expense">
+            <span>Total Pengeluaran</span>
+            <h2 id="total-keluar">Rp 0</h2>
+        </div>
+        <div class="card balance">
+            <span>Sisa Saldo</span>
+            <h2 id="sisa-saldo">Rp 0</h2>
+        </div>
+    </div>
+
+    <!-- Form Tambah Transaksi -->
+    <div class="form-box">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="tanggal">Tanggal Transaksi</label>
+                <input type="date" id="tanggal" required>
+            </div>
+            <div class="form-group">
+                <label for="jenis">Jenis Transaksi</label>
+                <select id="jenis">
+                    <option value="Pemasukan">Pemasukan (+)</option>
+                    <option value="Pengeluaran">Pengeluaran (-)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="keterangan">Keterangan</label>
+                <input type="text" id="keterangan" placeholder="Contoh: Gaji, Makan siang, Transport...">
+            </div>
+            <div class="form-group">
+                <label for="nominal">Nominal (Rp)</label>
+                <input type="number" id="nominal" placeholder="Contoh: 50000" min="1">
+            </div>
+        </div>
+        <div class="btn-group">
+            <button class="btn-primary" onclick="tambahTransaksi()">+ Simpan Laporan</button>
+            <button class="btn-danger" onclick="hapusSemua()">Reset Semua</button>
+        </div>
+    </div>
+
+    <!-- Tabel Riwayat Laporan -->
+    <div class="table-header">
+        <h3>Daftar Laporan Transaksi</h3>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Jenis</th>
+                <th>Keterangan</th>
+                <th>Nominal</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="tabel-body">
+            <tr>
+                <td colspan="5" class="empty-state">Belum ada catatan pemasukan atau pengeluaran.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // Mengambil data tersimpan dari LocalStorage browser agar tidak hilang saat refresh
+    let dataTransaksi = JSON.parse(localStorage.getItem('laporanKeuangan')) || [];
+
+    // Set tanggal hari ini secara otomatis pada input date
+    document.getElementById('tanggal').valueAsDate = new Date();
+
+    function formatRupiah(angka) {
+        return 'Rp ' + angka.toLocaleString('id-ID');
+    }
+
+    function simpanKeStorage() {
+        localStorage.setItem('laporanKeuangan', JSON.stringify(dataTransaksi));
+    }
+
+    function renderTampilan() {
+        const tbody = document.getElementById('tabel-body');
+        tbody.innerHTML = '';
+
+        let totalMasuk = 0;
+        let totalKeluar = 0;
+
+        if (dataTransaksi.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Belum ada catatan pemasukan atau pengeluaran.</td></tr>`;
+        } else {
+            dataTransaksi.forEach((item, index) => {
+                if (item.jenis === 'Pemasukan') {
+                    totalMasuk += item.nominal;
+                } else {
+                    totalKeluar += item.nominal;
+                }
+
+                const badgeClass = item.jenis === 'Pemasukan' ? 'badge-masuk' : 'badge-keluar';
+                const row = `
+                    <tr>
+                        <td>${item.tanggal}</td>
+                        <td><span class="badge ${badgeClass}">${item.jenis}</span></td>
+                        <td>${item.keterangan}</td>
+                        <td><strong>${formatRupiah(item.nominal)}</strong></td>
+                        <td><button class="btn-hapus-item" onclick="hapusItem(${index})">Hapus</button></td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        document.getElementById('total-masuk').innerText = formatRupiah(totalMasuk);
+        document.getElementById('total-keluar').innerText = formatRupiah(totalKeluar);
+        document.getElementById('sisa-saldo').innerText = formatRupiah(totalMasuk - totalKeluar);
+    }
+
+    function tambahTransaksi() {
+        const tanggal = document.getElementById('tanggal').value;
+        const jenis = document.getElementById('jenis').value;
+        const keterangan = document.getElementById('keterangan').value.trim();
+        const nominal = parseFloat(document.getElementById('nominal').value);
+
